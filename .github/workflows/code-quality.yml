@@ -82,9 +82,14 @@ jobs:
             cache-to: type=gha,scope=base,mode=max
 
         - name: Build `code_quality` stage
-          uses: docker/build-push-action@v5
-          with:
-            context: .
-            file: docker/Dockerfile
-            target: code_quality
-            cache-from: type=gha,scope=base
+  uses: docker/build-push-action@v5
+  with:
+    context: .
+    file: docker/Dockerfile
+    target: code_quality
+    # Attempt to read from both 'code_quality' and 'base' caches
+    cache-from: |
+      type=gha,scope=code_quality
+      type=gha,scope=base
+    # Write the resulting layers to the 'code_quality' cache scope
+    cache-to: type=gha,scope=code_quality,mode=max
